@@ -142,3 +142,49 @@ export async function obtenerPrediccion(parametros) {
   // 5. Retornar los datos limpios
   return { filas, metricas }
 }
+
+// ===================== PRÁCTICA 3.5 =====================
+
+// Transforma un arreglo de objetos en la estructura que necesitan las gráficas:
+export function formatearParaGrafico(datosCrudos, campoEtiqueta, campoValor) {
+  if (!Array.isArray(datosCrudos) || datosCrudos.length === 0) {
+    return { labels: [], values: [] }
+  }
+
+  const labels = datosCrudos.map((dato) => String(dato[campoEtiqueta] ?? ''))
+
+  const values = datosCrudos.map((dato) => {
+    const numero = Number(dato[campoValor])
+    return Number.isFinite(numero) ? numero : 0 
+  })
+
+  return { labels, values }
+}
+
+// Agrupa los días según la cantidad de lluvia para comparar categorías
+export function agruparPorIntensidadLluvia(filas) {
+  if (!Array.isArray(filas) || filas.length === 0) {
+    return []
+  }
+
+  const categorias = [
+    { categoria: 'Sin lluvia', dias: 0 }, // menos de 0.1
+    { categoria: 'Ligera', dias: 0 }, // de 0.1 a 5 
+    { categoria: 'Moderada', dias: 0 }, // de 5 a 20 
+    { categoria: 'Fuerte', dias: 0 }, // más de 20
+  ]
+
+  filas.forEach((fila) => {
+    if (fila.lluvia < 0.1) {
+      categorias[0].dias++
+    } else if (fila.lluvia < 5) {
+      categorias[1].dias++
+    } else if (fila.lluvia < 20) {
+      categorias[2].dias++
+    } else {
+      categorias[3].dias++
+    }
+  })
+
+  return categorias
+}

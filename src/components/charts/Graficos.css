@@ -1,0 +1,68 @@
+.tarjeta-grafico {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  min-width: 0;
+}
+
+.tarjeta-grafico-titulo {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+/* Contenedor del SVG: el tooltip se posiciona dentro de él */
+.grafico-d3 {
+  position: relative;
+  width: 100%;
+}
+
+/* El SVG ocupa todo el ancho y se escala proporcionalmente */
+.grafico-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grafico-svg text {
+  font-size: 12px;
+  fill: #475569;
+}
+
+.grafico-svg .grafico-etiqueta {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #1e293b;
+}
+
+.grafico-cuadricula line {
+  stroke: #e2e8f0;
+}
+
+.grafico-cuadricula path {
+  display: none;
+}
+
+/* Cuadro que aparece al pasar el cursor */
+.grafico-tooltip {
+  position: absolute;
+  z-index: 10;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #ffffff;
+  background-color: #1e293b;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.grafico-vacio {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  color: #94a3b8;
+}

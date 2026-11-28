@@ -1,16 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import './App.css'
 import Navbar from './components/Navbar'
 import DashboardLayout from './components/DashboardLayout'
 import PanelFiltros from './components/PanelFiltros'
 import TarjetaMetrica from './components/TarjetaMetrica'
-import GraficoClima from './components/GraficoClima'
 import TablaDatos from './components/TablaDatos'
 import {
   CIUDADES,
   filtrosIniciales,
   formatearFecha,
   obtenerPrediccion,
+  formatearParaGrafico,
+  agruparPorIntensidadLluvia,
 } from './services/dataService'
 
 // Columnas que mostrará la tabla
@@ -91,12 +92,55 @@ function App() {
     }
   }, [filtros])
 
+  // ===== Datos transformados para las gráficas =====
+  // useMemo los recalcula solo cuando cambian los datos filtrados
+  const graficos = useMemo(() => {
+    if (!datos) return null
+
+    return {
+      tendencia: {
+        titulo: 'Tendencia de la temperatura máxima (°C)',
+        unidad: '°C',
+        ...formatearParaGrafico(datos.filas, 'fecha', 'tempMax'),
+      },
+      comparativo: {
+        titulo: 'Días por intensidad de lluvia',
+        unidad: 'días',
+        ...formatearParaGrafico(agruparPorIntensidadLluvia(datos.filas), 'categoria', 'dias'),
+      },
+    }
+  }, [datos])
+
   const nombreCiudad = CIUDADES[filtros.ciudad].nombre
 
   return (
     <DashboardLayout
       encabezado={<Navbar />}
       barraLateral={<PanelFiltros filtros={filtros} setFiltros={setFiltros} />}
+      metricas={
+        datos && (
+          <>
+            <TarjetaMetrica
+              titulo="Temp. máxima promedio"
+              valor={`${datos.metricas.promedioMax.toFixed(1)} °C`}
+            />
+            <TarjetaMetrica
+              titulo="Temp. mínima promedio"
+              valor={`${datos.metricas.promedioMin.toFixed(1)} °C`}
+            />
+            <TarjetaMetrica
+              titulo="Lluvia acumulada"
+              valor={`${datos.metricas.lluviaTotal.toFixed(1)} mm`}
+            />
+            <TarjetaMetrica
+              titulo="Mayor prob. de lluvia"
+              valor={`${datos.metricas.probabilidadMaxima} %`}
+            />
+          </>
+        )
+      }
+      graficos={graficos}
+      tabla={datos && <TablaDatos columnas={COLUMNAS} filas={datos.filas} />}
     >
       <div className="dashboard-titulo">
         <h2>Clima en {nombreCiudad}</h2>
@@ -115,42 +159,6 @@ function App() {
       )}
 
       {error && <div className="aviso aviso-error">⚠️ {error}</div>}
-
-      {datos && (
-        <>
-          {/* ===== Zona superior: tarjetas de métricas ===== */}
-          <section id="metricas" className="zona-metricas">
-            <TarjetaMetrica
-              titulo="Temp. máxima promedio"
-              valor={`${datos.metricas.promedioMax.toFixed(1)} °C`}
-            />
-            <TarjetaMetrica
-              titulo="Temp. mínima promedio"
-              valor={`${datos.metricas.promedioMin.toFixed(1)} °C`}
-            />
-            <TarjetaMetrica
-              titulo="Lluvia acumulada"
-              valor={`${datos.metricas.lluviaTotal.toFixed(1)} mm`}
-            />
-            <TarjetaMetrica
-              titulo="Mayor prob. de lluvia"
-              valor={`${datos.metricas.probabilidadMaxima} %`}
-            />
-          </section>
-
-          {/* ===== Zona central: gráficos ===== */}
-          <section id="graficos" className="zona-graficos">
-            <GraficoClima titulo="Temperaturas diarias" tipo="temperatura" filas={datos.filas} />
-            <GraficoClima titulo="Lluvia y probabilidad" tipo="lluvia" filas={datos.filas} />
-          </section>
-
-          {/* ===== Zona inferior: tabla ===== */}
-          <section id="detalle">
-            <h3 className="seccion-subtitulo">Detalle diario</h3>
-            <TablaDatos columnas={COLUMNAS} filas={datos.filas} />
-          </section>
-        </>
-      )}
     </DashboardLayout>
   )
 }
